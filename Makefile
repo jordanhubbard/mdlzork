@@ -96,8 +96,10 @@ run-native: interpreter
 			echo "  make run-native $$GAME_NAME SAVEFILE/<filename>"; \
 			exit 1; \
 		elif [ -f "MDL/MADADV.SAVE" ]; then \
+			echo "Using MDL/MADADV.SAVE (no SAVEFILE directory found)"; \
 			../confusion-mdl/mdli -r "MDL/MADADV.SAVE"; \
 		elif [ -f "MTRZORK/ZORK.SAVE" ]; then \
+			echo "Using MTRZORK/ZORK.SAVE"; \
 			../confusion-mdl/mdli -r "MTRZORK/ZORK.SAVE"; \
 		else \
 			echo "Error: No save file found. Tried SAVEFILE directory, MDL/MADADV.SAVE, MTRZORK/ZORK.SAVE"; \
@@ -212,9 +214,15 @@ check-emscripten:
 wasm-build: check-emscripten
 	@echo "Building WASM interpreter..."
 	@echo "Source Emscripten environment..."
-	@if [ -f $(EMSDK_ACTIVATE) ]; then \
+	@GAME_DIRS=""; \
+	for game in mdlzork_771212 mdlzork_780124 mdlzork_791211 mdlzork_810722; do \
+		if [ -d "$$game" ]; then \
+			GAME_DIRS="$$GAME_DIRS ../$$game"; \
+		fi; \
+	done; \
+	if [ -f $(EMSDK_ACTIVATE) ]; then \
 		. $(EMSDK_ACTIVATE) && \
-		$(MAKE) -C $(CONFUSION_DIR) -f Makefile.wasm; \
+		$(MAKE) -C $(CONFUSION_DIR) -f Makefile.wasm GAME_DIRS="$$GAME_DIRS"; \
 	else \
 		echo "❌ Emscripten not installed. Run 'make wasm-deps' first."; \
 		exit 1; \
